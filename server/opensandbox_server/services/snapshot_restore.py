@@ -156,7 +156,9 @@ async def resolve_sandbox_image_from_request(
     request._resolved_rootfs_only = (
         request._resolved_snapshot_backend == "fsb" and snapshot.mode == "rootfsOnly"
     )
-    if request.resource_limits is None and not request._resolved_rootfs_only:
+    # With poolRef the target pool supplies the limits, as on a plain pool create.
+    has_pool_ref = bool((request.extensions or {}).get("poolRef", "").strip())
+    if request.resource_limits is None and not request._resolved_rootfs_only and not has_pool_ref:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={
