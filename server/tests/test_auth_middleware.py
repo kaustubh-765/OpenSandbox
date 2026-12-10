@@ -179,3 +179,47 @@ def test_real_app_lifecycle_routes_require_api_key(method, path, json_body):
     response = client.request(method, path, **kwargs)
     assert response.status_code == 401
     assert response.json()["code"] == "MISSING_API_KEY"
+
+
+def _build_proxy_app_requiring_key():
+    app = FastAPI()
+    config = _app_config_with_api_key()
+    config.server.proxy_require_api_key = True
+    app.add_middleware(AuthMiddleware, config=config)
+
+    @app.post("/sandboxes/{sandbox_id}/proxy/{port}/{full_path:path}")
+    @app.post("/v1/sandboxes/{sandbox_id}/proxy/{port}/{full_path:path}")
+    def proxy_echo(sandbox_id: str, port: int, full_path: str):
+        return {"proxied": True}
+
+    return app
+
+
+@pytest.mark.parametrize("prefix", ["", "/v1"])
+def test_proxy_require_api_key_rejects_missing_key(prefix):
+    client = TestClient(_build_proxy_app_requiring_key())
+    response = client.post(f"{prefix}/sandboxes/sid/proxy/44772/command")
+    assert response.status_code == 401
+    assert response.json()["code"] == "MISSING_API_KEY"
+
+
+@pytest.mark.parametrize("prefix", ["", "/v1"])
+def test_proxy_require_api_key_rejects_wrong_key(prefix):
+    client = TestClient(_build_proxy_app_requiring_key())
+    response = client.post(
+        f"{prefix}/sandboxes/sid/proxy/44772/command",
+        headers={"OPEN-SANDBOX-API-KEY": "wrong"},
+    )
+    assert response.status_code == 401
+    assert response.json()["code"] == "INVALID_API_KEY"
+
+
+@pytest.mark.parametrize("prefix", ["", "/v1"])
+def test_proxy_require_api_key_accepts_valid_key(prefix):
+    client = TestClient(_build_proxy_app_requiring_key())
+    response = client.post(
+        f"{prefix}/sandboxes/sid/proxy/44772/command",
+        headers={"OPEN-SANDBOX-API-KEY": "secret-key"},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"proxied": True}

@@ -706,6 +706,14 @@ class ServerConfig(BaseModel):
         default=None,
         description="Global API key for authenticating incoming lifecycle API calls.",
     )
+    proxy_require_api_key: bool = Field(
+        default=False,
+        description=(
+            "Require the API key on /sandboxes/{id}/proxy/{port} routes in single-tenant mode. "
+            "When false (default), proxy routes skip the key check, so anyone who can reach "
+            "the server and knows a sandbox ID can reach any port in that sandbox."
+        ),
+    )
     eip: Optional[str] = Field(
         default=None,
         description="Bound public IP. When set, used as the host part when returning sandbox endpoints.",

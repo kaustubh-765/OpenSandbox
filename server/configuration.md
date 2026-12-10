@@ -60,6 +60,7 @@ Example files: [`example.config.toml`](opensandbox_server/examples/example.confi
 | `host` | string | `"0.0.0.0"` | HTTP API bind address. |
 | `port` | integer | `8080` | Listen port (1–65535). |
 | `api_key` | string \| omitted | `null` | If set, requests must send header `OPEN-SANDBOX-API-KEY` (public routes like `/health`, `/docs` excluded). If unset, API key checks are skipped, and startup requires explicit risk acknowledgment: interactive TTY `YES` or `OPENSANDBOX_INSECURE_SERVER=YES`. |
+| `proxy_require_api_key` | bool | `false` | Single-tenant mode only. When `true`, `/sandboxes/{id}/proxy/{port}/...` (and `/v1/...`) also require `OPEN-SANDBOX-API-KEY`. When `false`, proxy routes skip the key check, so anyone who can reach the server and knows a sandbox ID can reach any sandbox port, including execd. Multi-tenant mode always authenticates proxy routes. |
 | `eip` | string \| omitted | `null` | Public IP/hostname used as the host part of returned sandbox endpoint URLs (mainly Docker runtime). |
 | `max_sandbox_timeout_seconds` | integer \| omitted | `null` | Cap on the `timeout` field of **create** requests (≥ 60). Does not apply to renew-expiration or total lifetime. Omit to disable. |
 | `timeout_keep_alive` | integer | `30` | Idle keep-alive timeout (s) passed to uvicorn. |
