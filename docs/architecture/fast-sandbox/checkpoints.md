@@ -22,7 +22,7 @@ On `rootfsOnly` capture, Fastlet pre-flushes dirty upper pages online while the 
 
 1. **Pause**: FastPath flips desired state to `Paused`, captures and publishes the digest-verified artifact set, records the checkpoint reference on the `Sandbox` CR, and tears down the microVM to free Fastlet capacity. Inbound routes return `503` (or trigger [Wake-on-Access](/architecture/network/auto-pause-wake-on-access) when configured).
 2. **Resume**: FastPath schedules the recorded checkpoint onto an eligible Fastlet (not tied to the original node), restores the microVM, and advances the route generation.
-3. **Public Snapshots**: `POST /v1/sandboxes/{id}/snapshots` creates a deterministic `SandboxSnapshot` CR and catalog entry; once `READY`, `POST /v1/sandboxes` with `snapshotId` boots brand-new sandboxes (with new IDs) from that immutable artifact while leaving the source sandbox independent.
+3. **Public Snapshots**: `POST /v1/sandboxes/{id}/snapshots` creates a deterministic `SandboxSnapshot` CR and catalog entry; once `READY`, `POST /v1/sandboxes` with `snapshotId` boots brand-new sandboxes (with new IDs) from that immutable artifact while leaving the source sandbox independent. Add `extensions.poolRef` to restore into a named Fast Sandbox pool instead of the server default (`fastpath_resource_pool`); as with any pool create, `resourceLimits` is then optional.
 
 ## Why Copy-on-Write Keeps Restore Fast and Safe
 
