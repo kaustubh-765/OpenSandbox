@@ -4090,14 +4090,15 @@ def test_snapshot_restore_rejects_foreign_or_unowned_record(http_fsb, fsb_restor
 
 
 @pytest.mark.parametrize("mode", ["full", "rootfsOnly"])
-def test_snapshot_restore_still_rejects_pool_ref(http_fsb, fsb_restore, mode):
+def test_snapshot_restore_into_pool_ref(http_fsb, fsb_restore, mode):
+    # An fsb snapshot restore may name its target SandboxPool.
     client, fake, _ = http_fsb
     body = fsb_restore(mode=mode, runtime_envs={})
     body["extensions"] = {"poolRef": "default-pool"}
     response = client.post("/v1/sandboxes", json=body)
-    assert response.status_code == 422
-    assert "snapshotId cannot be used together with poolRef" in response.text
-    assert fake.last_create is None
+    assert response.status_code == 202, response.text
+    sent = fake.rootfs_request.create if fake.rootfs_request else fake.last_create
+    assert sent.pool_ref == "default-pool"
 
 
 def test_plain_image_create_does_not_mint_snapshot_token(http_fsb, snapshot_token_manager):
