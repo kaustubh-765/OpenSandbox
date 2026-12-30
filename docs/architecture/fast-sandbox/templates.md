@@ -39,6 +39,7 @@ Rather than copying an OCI tarball verbatim, the template builder compiles a boo
 - **Pre-wired guest init and `execd`**: Injects the guest PID 1 init (readiness and heartbeat signaling) and `execd` (acting as workload subreaper when `execd_run_as_init` is enabled, plus optional [in-sandbox hardening](/guides/privilege-reduction) configs baked into the image).
 - **Fixed workload & machine profile**: Captures the business entrypoint, static environment variables, guest kernel reference, and default vCPU/memory shape.
 - **Immutable content-addressed output**: Publishes either **native** artifacts to S3-compatible object storage or **OverlayBD** block-streaming images to an OCI registry (see [OCI Templates](/guides/oci-templates)), recording immutable manifest digests on the CR.
+- **Build placement is optional**: `buildNodeSelector` on template creation adds node labels the build pod must match, merged with the platform KVM label. The server projects it onto the `SandboxTemplate` as the `sandbox.fast.io/build-node-selector` annotation (a JSON label map). A microVM snapshot restores only on a CPU compatible with its build host, so pin the build to the CPU family of the nodes that will restore it. A fast-sandbox version that does not read the annotation ignores it.
 
 ## Versioning and Pool Interaction
 
